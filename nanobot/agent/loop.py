@@ -432,10 +432,16 @@ class AgentLoop:
                 "/stop — Stop the current task",
                 "/restart — Restart the bot",
                 "/help — Show available commands",
+                "/exec <command> — Execute a shell command directly",
             ]
             return OutboundMessage(
                 channel=msg.channel, chat_id=msg.chat_id, content="\n".join(lines),
             )
+        if msg.content.strip().startswith("/exec "):
+            logger.info("Executing direct command: {}", msg.content.strip())
+            command = msg.content.strip()[6:]
+            result = await self.tools.execute("exec", {"command": command})
+            return OutboundMessage(channel=msg.channel, chat_id=msg.chat_id, content=result)
         await self.memory_consolidator.maybe_consolidate_by_tokens(session)
 
         self._set_tool_context(msg.channel, msg.chat_id, msg.metadata.get("message_id"))
